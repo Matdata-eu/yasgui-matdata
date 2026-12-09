@@ -301,7 +301,8 @@ if (typeof Yasgui !== "undefined") {
       { endpoint: "https://publications.europa.eu/webapi/rdf/sparql", label: "EU Publications" },
       { endpoint: "https://qlever.dev/api/osm-planet", label: "OSM" },
       { endpoint: "https://query.wikidata.org/bigdata/namespace/wdq/sparql", label: "Wikidata" },
-      { endpoint: "https://dbpedia.org/sparql", label: "DBpedia" }
+      { endpoint: "https://dbpedia.org/sparql", label: "DBpedia" },
+      { endpoint: "https://sparql.uniprot.org/sparql/", label: "UniProt" }
     ],
 
     // Allow resizing of the Yasqe editor
@@ -340,6 +341,9 @@ if (typeof Yasgui !== "undefined") {
           },
           {
             endpoint: "https://query.wikidata.org/bigdata/namespace/wdq/sparql",
+          },
+          {
+            endpoint: "https://sparql.uniprot.org/sparql/",
           },
           // ...
         ];
