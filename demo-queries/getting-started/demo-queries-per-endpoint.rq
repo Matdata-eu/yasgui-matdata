@@ -5,7 +5,7 @@ PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX prov:    <http://www.w3.org/ns/prov#>
 PREFIX sd:      <http://www.w3.org/ns/sparql-service-description#>
 
-SELECT ?endpoint (COUNT(DISTINCT ?mq) AS ?queries) WHERE {
+SELECT (STR(?endpoint) AS ?endpointUrl) (COUNT(DISTINCT ?mq) AS ?queries) WHERE {
   ?mq a yasgui:ManagedQuery .
   ?version dcterms:isVersionOf ?mq ;
            prov:used/sd:endpoint ?endpoint .

@@ -57,35 +57,61 @@
   });
 })();
 
-// Footer toggle functionality for small screens
-(function () {
+// Footer ("about this site") panel. It opens from the "About this site" item of MatGUI's help menu;
+// the floating toggle button is only a fallback when the help menu is not available, because it
+// covered results controls (matgui-matdata#10).
+var siteFooter = (function () {
   const footer = document.getElementById("footer");
   const footerToggle = document.getElementById("footer-toggle");
+  let returnFocusTo = null;
 
-  if (!footer || !footerToggle) return;
+  if (!footer) return null;
 
-  // Toggle footer visibility
-  footerToggle.addEventListener("click", function () {
-    const isExpanded = footer.classList.contains("expanded");
-    footer.classList.toggle("expanded");
-    footerToggle.classList.toggle("hidden");
-    
-    // Update ARIA attribute
-    footerToggle.setAttribute("aria-expanded", !isExpanded);
-  });
+  function isOpen() {
+    return footer.classList.contains("expanded");
+  }
 
-  // Close footer when clicking outside
-  document.addEventListener("click", function (event) {
-    const isClickInsideFooter = footer.contains(event.target);
-    const isClickOnToggle = footerToggle.contains(event.target);
+  function open(focusFrom) {
+    returnFocusTo = focusFrom || document.activeElement;
+    footer.classList.add("expanded");
+    if (footerToggle) {
+      footerToggle.classList.add("hidden");
+      footerToggle.setAttribute("aria-expanded", "true");
+    }
+    var first = footer.querySelector("a, button");
+    if (first) first.focus({ preventScroll: true });
+  }
 
-    // Only close if footer is expanded, click is outside, and not on toggle button
-    if (footer.classList.contains("expanded") && !isClickInsideFooter && !isClickOnToggle) {
-      footer.classList.remove("expanded");
+  function close(returnFocus) {
+    if (!isOpen()) return;
+    footer.classList.remove("expanded");
+    if (footerToggle) {
       footerToggle.classList.remove("hidden");
       footerToggle.setAttribute("aria-expanded", "false");
     }
+    if (returnFocus && returnFocusTo && document.contains(returnFocusTo)) returnFocusTo.focus();
+  }
+
+  if (footerToggle) {
+    footerToggle.addEventListener("click", function () {
+      if (isOpen()) close(false);
+      else open(footerToggle);
+    });
+  }
+
+  // Close when clicking outside the footer
+  document.addEventListener("click", function (event) {
+    if (!isOpen() || footer.contains(event.target)) return;
+    if (footerToggle && footerToggle.contains(event.target)) return;
+    close(false);
   });
+
+  // Close with Escape
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && isOpen()) close(true);
+  });
+
+  return { open: open, close: close, toggleButton: footerToggle };
 })();
 
 // Credits modal functionality with WCAG compliance
@@ -533,6 +559,22 @@ if (typeof Yasgui !== "undefined") {
       yasgui.queryBrowser.invalidateAndRefresh();
       yasgui.queryBrowser.open(demoBtn);
     });
+  })();
+
+  // "About this site" in the help menu opens the footer; hide the floating button that covered results controls
+  (function () {
+    if (!siteFooter || !yasgui.helpMenu || typeof yasgui.helpMenu.addItem !== "function") return;
+    yasgui.helpMenu.addItem({
+      id: "aboutSite",
+      label: "About this site",
+      icon: "fileText",
+      order: 95,
+      onClick: function () {
+        // Open after the current click has finished, so the footer's click-outside handler does not close it at once
+        setTimeout(function () { siteFooter.open(yasgui.helpMenu.getButton()); }, 0);
+      },
+    });
+    if (siteFooter.toggleButton) siteFooter.toggleButton.hidden = true;
   })();
 
   // Sync theme immediately after initialization

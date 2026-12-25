@@ -203,6 +203,10 @@ body {
   transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
+#footer-toggle[hidden] {
+  display: none;
+}
+
 #footer-toggle:hover {
   background-color: var(--md-brand-strong);
   transform: translateY(-2px);
